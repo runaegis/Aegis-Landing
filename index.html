@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aegis · The control plane for AI agents in production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* AEGIS LANDING v8 — wide hero + contained body, edge-to-edge rails,
+     real logos, refined dither seams, dot-matrix motif, spring motion,
+     full responsive. Orange = primary CTA + signal ONLY. Purple = REWRITE/moat. */
+  :root {
+    --canvas:#08090a; --surface-1:#141516; --surface-2:#1c1c1f; --surface-3:#202024;
+    --border:#2d2e31; --border-subtle:#23252a;
+    --text:#f7f8f8; --text-muted:#b4b4b4; --text-faint:#8a8f98;
+    --rail:rgba(255,255,255,0.08); --rail2:rgba(255,255,255,0.20);
+    --hair-top:rgba(255,255,255,0.16); --hair-bot:rgba(255,255,255,0.03); --inner-hi:rgba(255,255,255,0.05);
+    --accent:#fa7319; --accent-dim:rgba(250,115,25,0.34); --accent-wash:rgba(250,115,25,0.08);
+    --allow:#1dc46d; --deny:#fb3748; --rewrite:#7d52f4; --rewrite-dim:rgba(125,82,244,0.42); --rewrite-wash:rgba(125,82,244,0.10); --approval:#f6b51e;
+    --font:'Geist',-apple-system,BlinkMacSystemFont,sans-serif; --mono:'Geist Mono','SF Mono',Menlo,monospace;
+    --content:1480px; --body:1180px; --rail-x:clamp(26px, 3.2vw, 52px); --pad:calc(var(--rail-x) + 26px); --gap:116px;
+    --spring:cubic-bezier(.22,1,.36,1); --bg-app:#08090a;
+  }
+  .light {
+    --canvas:#fbfbfb; --surface-1:#f3f3f5; --surface-2:#ffffff; --surface-3:#eeeef1;
+    --border:#e6e6ea; --border-subtle:#ececef;
+    --text:#0a0b0d; --text-muted:#54575e; --text-faint:#86888f;
+    --rail:rgba(10,11,13,0.09); --rail2:rgba(10,11,13,0.22);
+    --hair-top:rgba(10,11,13,0.12); --hair-bot:rgba(10,11,13,0.02); --inner-hi:rgba(255,255,255,0.9);
+    background:var(--canvas); color:var(--text);
+  }
+  .light .gcard,.light .ilog,.light .dec,.light .compare,.light .layer,.light .step,.light .mcp-tile,.light .arch-cap,.light .feat-visual { box-shadow: inset 0 1px 0 var(--inner-hi), 0 1px 2px rgba(10,11,13,0.04), 0 10px 30px rgba(10,11,13,0.05); }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; overflow-x:hidden; }
+  body { background:var(--canvas); color:var(--text); font-family:var(--font); font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; overflow-x:hidden; }
+  .container { max-width:var(--body); margin:0 auto; padding:0 clamp(24px,5vw,44px); position:relative; z-index:2; }
+  .hero .container, footer .container { max-width:var(--content); padding-left:var(--pad); padding-right:var(--pad); }
+
+  /* terminal chip (dark, refined — used for inline code/command snippets) */
+  .term { background:#101114; border:1px solid #24262c; border-radius:8px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.04); font-family:var(--mono); color:#cdd0d6; }
+  .term .pmt { color:var(--accent); margin-right:7px; }
+
+  /* gradient-hairline craft card */
+  .gcard { position:relative; border-radius:14px;
+    background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box, linear-gradient(180deg, var(--hair-top), var(--hair-bot)) border-box;
+    border:1px solid transparent; box-shadow:inset 0 1px 0 var(--inner-hi);
+    transition:transform .25s var(--spring), box-shadow .25s ease; }
+  .gcard.hov:hover { transform:translateY(-4px); }
+  .dark-zone .gcard.hov:hover { box-shadow:inset 0 1px 0 var(--inner-hi), 0 20px 48px rgba(0,0,0,0.45); }
+  .light .gcard.hov:hover { box-shadow:inset 0 1px 0 var(--inner-hi), 0 2px 4px rgba(10,11,13,0.05), 0 26px 56px rgba(10,11,13,0.11); }
+
+  .grain { position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity:0.05; mix-blend-mode:overlay; }
+
+  /* edge-to-edge rails */
+  .hero,.band,.final,.seam,footer { position:relative; }
+  .hero::before,.band::before,.final::before,.seam::before,footer::before,
+  .hero::after,.band::after,.final::after,.seam::after,footer::after { content:''; position:absolute; top:0; bottom:0; width:1px; background:var(--rail); z-index:1; pointer-events:none; }
+  .hero::before,.band::before,.final::before,.seam::before,footer::before { left:var(--rail-x); }
+  .hero::after,.band::after,.final::after,.seam::after,footer::after { right:var(--rail-x); }
+  .seam-down::before,.seam-down::after { background:linear-gradient(to bottom, rgba(255,255,255,0.07), rgba(10,11,13,0.09)); }
+  .seam-up::before,.seam-up::after { background:linear-gradient(to bottom, rgba(10,11,13,0.09), rgba(255,255,255,0.07)); }
+  .xmark { position:absolute; width:15px; height:15px; z-index:3; pointer-events:none; transform:translate(-50%,-50%);
+    background:linear-gradient(var(--rail2),var(--rail2)) 50% 0/1.5px 100% no-repeat, linear-gradient(var(--rail2),var(--rail2)) 0 50%/100% 1.5px no-repeat; }
+
+  /* typography */
+  .eyebrow { font-family:var(--mono); font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:0.14em; color:var(--text-faint); display:inline-flex; align-items:center; gap:9px; }
+  .eyebrow .enum { color:var(--text); font-weight:500; }
+  .eyebrow .enum::after { content:' ·'; color:var(--text-faint); }
+  h1,h2,h3 { font-weight:500; color:var(--text); text-wrap:balance; }
+  .display { font-size:clamp(40px,6.4vw,84px); line-height:1.04; letter-spacing:-0.036em; font-weight:500; }
+  h2.section-title { font-size:clamp(32px,4.4vw,48px); line-height:1.08; letter-spacing:-0.038em; margin-top:18px; }
+  .lede { font-size:18px; line-height:1.55; color:var(--text-muted); max-width:580px; text-wrap:balance; }
+
+  /* CTA */
+  .btn { display:inline-flex; align-items:center; gap:9px; font-family:var(--font); font-size:14px; font-weight:500; line-height:1; height:44px; padding:0 18px; border-radius:6px; border:1px solid transparent; cursor:pointer; text-decoration:none; transition:transform .2s var(--spring), box-shadow .2s ease, border-color .2s ease, filter .2s ease; white-space:nowrap; }
+  .btn .arrow { transition:transform .2s var(--spring); } .btn:hover .arrow { transform:translateX(4px); }
+  .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(0,0,0,0.28), 0 8px 22px rgba(250,115,25,0.22); }
+  .btn-primary:hover { filter:brightness(1.07); transform:translateY(-2px) scale(1.015); box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(0,0,0,0.28), 0 14px 34px rgba(250,115,25,0.34); }
+  .btn-primary:active { transform:translateY(0) scale(0.99); }
+  .btn-secondary { background:transparent; color:var(--text); border-color:var(--border); }
+  .btn-secondary:hover { border-color:var(--text-faint); transform:translateY(-2px); }
+  .btn-sm { height:36px; padding:0 14px; font-size:13.5px; }
+  .btn-primary.btn-sm { box-shadow:inset 0 1px 0 rgba(255,255,255,0.24), 0 1px 2px rgba(0,0,0,0.25); }
+
+  /* dot-matrix motif */
+  .dotm { display:inline-block; width:var(--dm,38px); height:var(--dm,38px); flex-shrink:0; color:var(--text-faint);
+    background-image:radial-gradient(circle at center, currentColor 1.05px, transparent 1.55px);
+    background-size:calc(var(--dm,38px)/5) calc(var(--dm,38px)/5); background-position:center; opacity:0.5; }
+  .dotm-corner { position:absolute; top:20px; right:20px; --dm:34px; opacity:0.3; pointer-events:none; z-index:1; }
+  /* animated 3x3 mini matrix (in buttons) */
+  .dotm-mini { display:inline-grid; grid-template-columns:repeat(3,1fr); gap:2.5px; }
+  .dotm-mini i { width:2.6px; height:2.6px; border-radius:50%; background:currentColor; opacity:0.42; animation:dmspin 2.4s ease-in-out infinite; animation-delay:calc(var(--o,0)*0.08s); }
+  @keyframes dmspin { 0%,68%,100%{opacity:0.35} 14%{opacity:1} }
+
+  /* nav */
+  nav { position:sticky; top:0; z-index:100; color:#f7f8f8; --bg-app:#08090a; background:rgba(8,9,10,0.72); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--rail); transition:background .3s ease, border-color .3s ease, color .3s ease; }
+  nav.scrolled { color:#0a0b0d; --bg-app:#fbfbfb; background:rgba(251,251,251,0.85); border-bottom-color:#e6e6ea; }
+  nav::before, nav::after { content:''; position:absolute; top:0; bottom:0; width:1px; background:var(--rail); pointer-events:none; }
+  nav::before { left:var(--rail-x); } nav::after { right:var(--rail-x); }
+  .nav-inner { max-width:var(--content); margin:0 auto; padding:15px var(--pad); display:flex; align-items:center; justify-content:space-between; position:relative; }
+  .nav-left { display:flex; align-items:center; gap:40px; }
+  .nav-links { display:flex; align-items:center; gap:28px; }
+  .nav-links a { font-size:14px; color:currentColor; opacity:.64; text-decoration:none; transition:opacity .16s ease; }
+  .nav-links a:hover { opacity:1; }
+  .nav-right { display:flex; align-items:center; gap:10px; }
+  nav .btn-secondary { color:currentColor; border-color:rgba(247,248,248,0.22); }
+  nav.scrolled .btn-secondary { border-color:rgba(10,11,13,0.16); }
+  .logo { display:flex; align-items:center; color:currentColor; text-decoration:none; }
+  .logo .logo-mark { height:26px; width:auto; display:block; color:currentColor; }
+  nav .logo .logo-mark { height:23px; }
+
+  /* brand logo rows */
+  .brandrow { display:flex; align-items:center; gap:30px; flex-wrap:wrap; }
+  .brand { display:inline-flex; align-items:center; gap:9px; }
+  .brand img { height:18px; width:auto; display:block; opacity:0.78; transition:opacity .18s ease; }
+  .brand:hover img { opacity:1; }
+  .brand .mono-fallback { display:none; font-size:14px; font-weight:500; color:var(--text-faint); }
+  .brand .label { font-size:13.5px; color:var(--text-faint); }
+
+  /* hero */
+  .hero { padding:106px 0 96px; overflow:hidden; background:var(--canvas); }
+  .hero-inner { position:relative; z-index:2; }
+  .hero-copy { max-width:1040px; }
+  .hero h1 { margin-top:22px; }
+  .hero .lede { margin-top:26px; max-width:600px; font-size:19px; }
+  .hero-ctas { margin-top:38px; display:flex; gap:12px; flex-wrap:wrap; }
+  .agents { margin-top:54px; display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+  .agents-label { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-faint); flex-shrink:0; }
+
+  /* hero product showpiece */
+  .stage { position:relative; margin-top:66px; perspective:2200px; max-width:100%; }
+  .product-floor { position:absolute; left:6%; right:6%; bottom:-46px; height:160px; background:radial-gradient(ellipse at center, var(--accent-wash) 0%, transparent 72%); filter:blur(10px); z-index:0; pointer-events:none; }
+  .product-frame { position:relative; z-index:1; border-radius:14px; overflow:hidden; max-width:100%;
+    background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box, linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.03)) border-box; border:1px solid transparent;
+    box-shadow:0 60px 120px rgba(0,0,0,0.62), 0 24px 48px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.06);
+    transform:rotateX(6deg) scale(0.985); transform-origin:center top; }
+  .tick { position:absolute; width:11px; height:11px; z-index:4; background:linear-gradient(rgba(255,255,255,0.3),rgba(255,255,255,0.3)) 50% 0/1px 100% no-repeat, linear-gradient(rgba(255,255,255,0.3),rgba(255,255,255,0.3)) 0 50%/100% 1px no-repeat; }
+  .tick.tl{top:-6px;left:-6px}.tick.tr{top:-6px;right:-6px}.tick.bl{bottom:-6px;left:-6px}.tick.br{bottom:-6px;right:-6px}
+  .callout { position:absolute; z-index:3; right:-10px; top:90px; width:266px; border-radius:12px; padding:16px 18px;
+    background:linear-gradient(#161617,#161617) padding-box, linear-gradient(180deg, var(--rewrite-dim), rgba(125,82,244,0.06)) border-box; border:1px solid transparent;
+    box-shadow:0 28px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06); }
+  .callout .co-head { display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.1em; color:var(--rewrite); margin-bottom:10px; }
+  .callout .co-head .cd { width:6px; height:6px; border-radius:50%; background:var(--rewrite); }
+  .callout .co-line { font-family:var(--mono); font-size:12px; color:#f7f8f8; margin-bottom:4px; }
+  .callout .co-sub { font-family:var(--mono); font-size:11px; color:#8a8f98; }
+
+  .pf-topbar { display:flex; align-items:center; gap:14px; padding:13px 18px; border-bottom:1px solid var(--border-subtle); background:var(--surface-1); }
+  .pf-dots { display:flex; gap:7px; } .pf-dots span { width:11px; height:11px; border-radius:50%; background:var(--surface-3); }
+  .pf-title { font-size:13px; color:var(--text-muted); font-weight:500; }
+  .pf-url { margin-left:auto; font-family:var(--mono); font-size:11.5px; color:var(--text-faint); background:var(--surface-2); padding:5px 12px; border-radius:6px; border:1px solid var(--border-subtle); }
+  .pf-body { display:flex; min-height:392px; min-width:0; }
+  .pf-sidebar { width:198px; flex-shrink:0; border-right:1px solid var(--border-subtle); padding:16px 12px; background:var(--surface-1); }
+  .pf-side-group { margin-bottom:18px; }
+  .pf-side-label { font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); padding:0 8px; margin-bottom:8px; }
+  .pf-side-item { display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:6px; font-size:13px; color:var(--text-muted); }
+  .pf-side-item.active { background:var(--surface-3); color:var(--text); }
+  .pf-side-item .ico { width:14px; height:14px; border-radius:3px; background:var(--text-faint); opacity:.5; }
+  .pf-side-item.active .ico { background:var(--accent); opacity:1; }
+  .pf-main { flex:1; min-width:0; padding:18px 20px; overflow:hidden; }
+  .pf-main-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .pf-main-title { font-size:16px; font-weight:600; letter-spacing:-0.01em; }
+  .pf-filter { font-family:var(--mono); font-size:11px; color:var(--text-faint); border:1px solid var(--border-subtle); border-radius:9999px; padding:5px 12px; }
+  .pf-table { width:100%; min-width:540px; border-collapse:collapse; }
+  .pf-table th { font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-faint); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-subtle); font-weight:500; }
+  .pf-table td { padding:11px 10px; border-bottom:1px solid var(--border-subtle); font-size:12.5px; color:var(--text-muted); vertical-align:middle; }
+  .pf-table tr:last-child td { border-bottom:none; }
+  .pf-agent { font-family:var(--mono); font-size:12px; color:var(--text); } .pf-tool { font-family:var(--mono); font-size:12px; color:var(--text-muted); }
+
+  .chip { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px; padding:3px 9px; border-radius:9999px; border:1px solid var(--border); white-space:nowrap; }
+  .chip .cd { width:6px; height:6px; border-radius:50%; }
+  .chip.allow{color:var(--allow);border-color:rgba(29,196,109,0.32)} .chip.allow .cd{background:var(--allow)}
+  .chip.deny{color:var(--deny);border-color:rgba(251,55,72,0.32)} .chip.deny .cd{background:var(--deny)}
+  .chip.rewrite{color:var(--rewrite);border-color:var(--rewrite-dim)} .chip.rewrite .cd{background:var(--rewrite)}
+  .chip.approval{color:var(--approval);border-color:rgba(246,181,30,0.34)} .chip.approval .cd{background:var(--approval)}
+  .stype { font-family:var(--mono); font-size:11px; color:var(--text-faint); }
+
+  /* seams — refined dithering (crisp halftone dots over a gradient blend) */
+  .seam { height:160px; overflow:hidden; }
+  .seam-fill { position:absolute; inset:0; z-index:0; }
+  .seam-down .seam-fill { background:linear-gradient(to bottom, #08090a 0%, #fbfbfb 100%); }
+  .seam-up .seam-fill { background:linear-gradient(to bottom, #fbfbfb 0%, #08090a 100%); }
+  .seam-dots { position:absolute; inset:0; z-index:1; background-size:6px 6px; }
+  /* dark dots dissolving down into light */
+  .seam-down .seam-dots { background-image:radial-gradient(circle at center, #08090a 1.15px, transparent 1.6px);
+    -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 12%, transparent 70%); mask-image:linear-gradient(to bottom, #000 0%, #000 12%, transparent 70%); }
+  /* light dots emerging downward into dark */
+  .seam-up .seam-dots { background-image:radial-gradient(circle at center, #fbfbfb 1.15px, transparent 1.6px);
+    -webkit-mask-image:linear-gradient(to bottom, transparent 30%, #000 88%, #000 100%); mask-image:linear-gradient(to bottom, transparent 30%, #000 88%, #000 100%); }
+
+  /* sections */
+  section.band { padding:var(--gap) 0; }
+  .section-head { max-width:720px; margin-bottom:52px; }
+  .section-head.center { margin-left:auto; margin-right:auto; text-align:center; }
+  .section-head.center .lede { margin-left:auto; margin-right:auto; text-wrap:balance; }
+  .section-head .lede { margin-top:16px; }
+
+  /* PROBLEM — refined hierarchy */
+  .problem-grid { display:grid; grid-template-columns:1.3fr 0.9fr; gap:16px; align-items:stretch; }
+  .quote-card { padding:40px 42px; display:flex; flex-direction:column; }
+  .quote-card .qm { display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.12em; color:var(--deny); margin-bottom:24px; }
+  .quote-card .qm::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--deny); }
+  .quote-card blockquote { font-size:27px; line-height:1.32; letter-spacing:-0.022em; color:var(--text); font-weight:400; }
+  .quote-card .attr { margin-top:auto; padding-top:28px; display:flex; flex-direction:column; gap:2px; }
+  .quote-card .attr .nm { font-size:14px; font-weight:600; color:var(--text); letter-spacing:-0.01em; }
+  .quote-card .attr .mt { font-family:var(--mono); font-size:11.5px; color:var(--text-faint); }
+  .incident-feed { display:flex; flex-direction:column; gap:14px; }
+  .ilog { padding:20px 22px; }
+  .ilog .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .ilog .date { font-family:var(--mono); font-size:10.5px; letter-spacing:0.08em; color:var(--text-faint); }
+  .ilog .tag { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--deny); background:rgba(251,55,72,0.08); border:1px solid rgba(251,55,72,0.22); border-radius:9999px; padding:4px 10px; }
+  .ilog .tag::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--deny); flex-shrink:0; }
+  .ilog h3 { font-size:16px; letter-spacing:-0.015em; line-height:1.25; margin-bottom:6px; }
+  .ilog p { font-size:13px; color:var(--text-muted); line-height:1.5; }
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  .statbox { padding:32px 34px; display:flex; flex-direction:column; gap:8px; }
+  .statbox .n { font-size:60px; font-weight:600; letter-spacing:-0.05em; line-height:1; color:var(--text); }
+  .statbox .n.accent { color:var(--accent); }
+  .statbox .t { font-size:14.5px; color:var(--text-muted); line-height:1.45; max-width:300px; }
+
+  /* DECISIONS — bento, inset-gradient cards, terminal insets, chip labels */
+  .bento { display:grid; grid-template-columns:1.32fr 1fr; gap:16px; align-items:stretch; }
+  .bento-right { display:grid; grid-template-rows:repeat(3,1fr); gap:16px; }
+  .dec { position:relative; padding:30px; display:flex; flex-direction:column; }
+  /* 4px inset gradient frame inside each card */
+  .dec::before { content:''; position:absolute; inset:4px; border-radius:11px; border:1px solid var(--border-subtle); background:linear-gradient(180deg, rgba(255,255,255,0.03), transparent 60%); pointer-events:none; z-index:0; }
+  .light .dec::before { background:linear-gradient(180deg, rgba(10,11,13,0.018), transparent 60%); }
+  .dec > * { position:relative; z-index:1; }
+  .dlabel { align-self:flex-start; display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:10.5px; font-weight:500; text-transform:uppercase; letter-spacing:0.07em; padding:5px 11px; border-radius:9999px; border:1px solid var(--border); }
+  .dlabel .cd { width:6px; height:6px; border-radius:50%; }
+  .d-allow{color:var(--allow);background:rgba(29,196,109,0.08);border-color:rgba(29,196,109,0.28)} .d-allow .cd{background:var(--allow)}
+  .d-deny{color:var(--deny);background:rgba(251,55,72,0.08);border-color:rgba(251,55,72,0.28)} .d-deny .cd{background:var(--deny)}
+  .d-rewrite{color:var(--rewrite);background:var(--rewrite-wash);border-color:var(--rewrite-dim)} .d-rewrite .cd{background:var(--rewrite)}
+  .d-approval{color:var(--approval);background:rgba(246,181,30,0.08);border-color:rgba(246,181,30,0.3)} .d-approval .cd{background:var(--approval)}
+  .dec h3 { font-size:23px; margin:15px 0 9px; letter-spacing:-0.02em; line-height:1.2; }
+  .dec p { font-size:14.5px; color:var(--text-muted); line-height:1.55; }
+  .dec-inset { margin-top:14px; padding:9px 12px; font-size:11.5px; display:flex; align-items:center; gap:8px; }
+  .dec-sm .dec-inset { margin-top:auto; }
+  .dec-feature { position:relative; }
+  .dec-feature::after { content:''; position:absolute; inset:0; border-radius:14px; background:radial-gradient(ellipse 70% 50% at 82% 0%, var(--rewrite-wash) 0%, transparent 58%); pointer-events:none; z-index:0; }
+  .dec-feature .moat-badge { position:absolute; top:30px; right:30px; font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--rewrite); z-index:2; }
+  .dec-feature h3 { font-size:29px; line-height:1.14; } .dec-feature p { font-size:15.5px; max-width:460px; }
+  .dec-sm h3 { font-size:19px; margin:12px 0 7px; line-height:1.2; } .dec-sm p { font-size:13.5px; }
+  /* REWRITE flow diagram */
+  .rw-flow { margin-top:auto; padding-top:26px; display:flex; align-items:stretch; gap:9px; }
+  .rw-node { flex:1; border-radius:10px; padding:13px; background:var(--surface-1); border:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:7px; min-width:0; }
+  .rw-node .rl { font-family:var(--mono); font-size:9px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-faint); }
+  .rw-node .rv { font-family:var(--mono); font-size:11.5px; color:var(--text); overflow:hidden; text-overflow:ellipsis; }
+  .rw-node.bad .rv{color:var(--deny)} .rw-node.good{border-color:var(--rewrite-dim);background:var(--rewrite-wash)} .rw-node.good .rv{color:var(--rewrite)}
+  .rw-sep { align-self:center; color:var(--text-faint); font-family:var(--mono); font-size:13px; }
+
+  /* SAME ACTION */
+  .compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; position:relative; }
+  .compare { padding:28px; }
+  .compare-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .compare-head .lbl { font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); }
+  .cmd-block { font-size:13px; padding:13px 15px; margin-bottom:22px; }
+  .ctx-label { font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); margin-bottom:14px; }
+  .ctx-item { display:flex; align-items:center; gap:11px; font-size:13.5px; color:var(--text-muted); margin-bottom:12px; line-height:1.4; }
+  .ctx-item svg { flex-shrink:0; width:17px; height:17px; color:var(--text-faint); }
+  .ctx-item code { font-family:var(--mono); font-size:12.5px; color:var(--text); }
+  .compare-outcome { margin-top:22px; padding-top:20px; border-top:1px solid var(--border-subtle); }
+  .outcome-label { display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
+  .outcome-label .cd { width:7px; height:7px; border-radius:50%; }
+  .outcome-blocked{color:var(--deny)} .outcome-blocked .cd{background:var(--deny)}
+  .outcome-allowed{color:var(--allow)} .outcome-allowed .cd{background:var(--allow)}
+  .compare-outcome p { font-size:14px; color:var(--text-muted); line-height:1.45; }
+  .compare-outcome code { font-family:var(--mono); font-size:13px; color:var(--text); }
+  .vs-badge { position:absolute; left:50%; top:44px; transform:translateX(-50%); z-index:3; width:42px; height:42px; border-radius:9999px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:11px; color:var(--text-faint); box-shadow:0 6px 18px rgba(0,0,0,0.12); }
+
+  /* ARCHITECTURE — diagram */
+  .arch { max-width:780px; margin:0 auto; }
+  .arch-cap { display:flex; align-items:center; justify-content:center; gap:18px; padding:16px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border-subtle); }
+  .arch-cap .acl { font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-faint); }
+  .arch-cap img { height:18px; width:auto; opacity:0.8; }
+  .arch-conn { width:2px; height:38px; margin:0 auto; background:linear-gradient(var(--rail2), var(--text-faint)); position:relative; opacity:0.6; }
+  .arch-conn::after { content:''; position:absolute; left:50%; bottom:-1px; transform:translate(-50%,0); border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid var(--text-faint); }
+  .layer { position:relative; display:flex; gap:22px; padding:28px 30px; align-items:flex-start; border-radius:14px; background:var(--surface-2); border:1px solid var(--border-subtle); }
+  .layer.moat { border-color:var(--rewrite-dim); }
+  .layer.moat::after { content:''; position:absolute; inset:0; border-radius:14px; background:radial-gradient(ellipse 55% 80% at 0% 50%, var(--rewrite-wash) 0%, transparent 52%); pointer-events:none; }
+  .layer .lnum { flex-shrink:0; width:54px; height:54px; border-radius:12px; background:var(--surface-1); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:15px; font-weight:500; color:var(--text); }
+  .layer.moat .lnum { color:var(--rewrite); border-color:var(--rewrite-dim); box-shadow:0 0 0 4px var(--rewrite-wash); }
+  .layer-body { position:relative; z-index:1; flex:1; }
+  .layer-body h3 { font-size:21px; letter-spacing:-0.015em; margin-bottom:9px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .layer-body p { font-size:14.5px; color:var(--text-muted); line-height:1.55; }
+  .layer-body code { font-family:var(--mono); font-size:13px; color:var(--text); }
+  .moat-pill { font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--rewrite); border:1px solid var(--rewrite-dim); border-radius:9999px; padding:3px 10px; }
+  .ctx-chips,.dec-chips { display:flex; gap:7px; flex-wrap:wrap; margin-top:14px; }
+  .ctx-chips span { font-family:var(--mono); font-size:11px; color:var(--text-muted); padding:4px 9px; border-radius:7px; background:var(--surface-1); border:1px solid var(--border-subtle); }
+
+  /* FEATURES */
+  .feature-row { display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center; margin-bottom:72px; }
+  .feature-row:last-child { margin-bottom:0; }
+  .feature-row.flip .feat-copy { order:2; }
+  .feat-copy h3 { font-size:30px; letter-spacing:-0.03em; line-height:1.14; margin:14px 0; }
+  .feat-copy p { font-size:16px; color:var(--text-muted); line-height:1.6; max-width:470px; }
+  .feat-list { margin-top:18px; display:flex; flex-direction:column; gap:11px; }
+  .feat-list .fl { display:flex; align-items:center; gap:11px; font-size:14px; color:var(--text-muted); }
+  .feat-list .fl .dotm { --dm:14px; opacity:0.75; }
+  .feat-visual { position:relative; border-radius:14px; padding:24px; background:var(--surface-2); border:1px solid var(--border-subtle); }
+  .feat-visual .fv-label { display:flex; align-items:center; justify-content:space-between; font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); margin-bottom:16px; }
+  .feat-visual .fv-label .dotm { --dm:18px; opacity:0.32; }
+  .ctx-row4 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .ctxbox { border-radius:10px; padding:13px 15px; background:var(--surface-1); border:1px solid var(--border-subtle); }
+  .ctxbox .ct { font-family:var(--mono); font-size:11.5px; color:var(--text); margin-bottom:5px; }
+  .ctxbox .cf { font-family:var(--mono); font-size:10.5px; color:var(--text-faint); line-height:1.5; }
+  .ctx-merge { text-align:center; font-family:var(--mono); font-size:16px; color:var(--text-faint); padding:8px 0; }
+  .ctx-out { border-radius:10px; padding:13px 16px; background:var(--rewrite-wash); border:1px solid var(--rewrite-dim); font-family:var(--mono); font-size:12px; color:var(--text); display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
+  .ctx-out b { color:var(--rewrite); font-weight:500; }
+  .audit-row { display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid var(--border-subtle); font-family:var(--mono); font-size:11.5px; }
+  .audit-row .ts { color:var(--text-faint); } .audit-row .ac { color:var(--text-muted); flex:1; }
+  .evidence-chip { margin-top:18px; display:inline-flex; align-items:center; gap:9px; font-family:var(--mono); font-size:11.5px; color:var(--text-muted); border:1px solid var(--border); border-radius:8px; padding:9px 13px; }
+  .evidence-chip .dotm { --dm:14px; opacity:0.7; }
+  .pol-row { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:1px solid var(--border-subtle); }
+  .pol-row:last-child { border-bottom:none; }
+  .pol-row .pn { font-size:13.5px; color:var(--text); } .pol-row .pd { font-family:var(--mono); font-size:10px; }
+  .toggle { width:30px; height:18px; border-radius:9999px; background:var(--surface-3); position:relative; flex-shrink:0; }
+  .toggle.on { background:var(--accent); } .toggle::after{ content:''; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; } .toggle.on::after{ left:14px; }
+
+  /* MULTI-MCP */
+  .mcp-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+  .mcp-tile { border-radius:14px; background:var(--surface-2); border:1px solid var(--border-subtle); padding:22px; display:flex; flex-direction:column; gap:14px; transition:transform .2s var(--spring); }
+  .mcp-tile:hover { transform:translateY(-3px); }
+  .mcp-tile .mt-top { display:flex; align-items:center; justify-content:space-between; }
+  .mcp-tile .mt-top::after { content:''; width:22px; height:22px; color:var(--text-faint); opacity:0.32; background-image:radial-gradient(circle at center, currentColor 1px, transparent 1.4px); background-size:4.4px 4.4px; }
+  .mcp-tile .mt-logo { height:26px; width:auto; display:block; }
+  .mcp-tile .mt-name { font-size:15px; font-weight:500; color:var(--text); }
+  .mcp-tile .mt-sub { font-family:var(--mono); font-size:11.5px; color:var(--text-faint); }
+  .mcp-rows { border-radius:14px; background:var(--surface-2); border:1px solid var(--border-subtle); overflow:hidden; }
+  .mcp-row { display:flex; align-items:center; gap:16px; padding:16px 22px; border-bottom:1px solid var(--border-subtle); }
+  .mcp-row:last-child { border-bottom:none; }
+  .mcp-row .cmd { font-family:var(--mono); font-size:13px; color:var(--text); flex:1; min-width:0; }
+  .mcp-row .res { font-family:var(--mono); font-size:12px; color:var(--text-faint); flex:1; min-width:0; text-align:right; }
+
+  /* SHADOW MODE */
+  .shadow-grid { display:grid; grid-template-columns:1fr 1.05fr; gap:24px; align-items:stretch; }
+  .steps-col { display:flex; flex-direction:column; gap:14px; }
+  .step { padding:22px 26px; display:flex; align-items:center; gap:20px; }
+  .step .snum { font-size:24px; font-weight:600; letter-spacing:-0.03em; color:var(--text); flex-shrink:0; width:88px; }
+  .step .sb { flex:1; }
+  .step .sb .slabel { font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); margin-bottom:6px; }
+  .step .sb p { font-size:14px; color:var(--text-muted); line-height:1.5; }
+  .install-card { align-self:stretch; background:#0a0b0d; border:1px solid #23252a; border-radius:14px; overflow:hidden; box-shadow:0 24px 56px rgba(10,11,13,0.10); display:flex; flex-direction:column; }
+  .install-head { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid #23252a; background:#141516; }
+  .install-head .il { font-family:var(--mono); font-size:11.5px; color:#8a8f98; }
+  .copy-btn { font-family:var(--mono); font-size:11px; color:#b4b4b4; background:#1c1c1f; border:1px solid #23252a; border-radius:6px; padding:5px 11px; cursor:pointer; transition:color .15s, border-color .15s; }
+  .copy-btn:hover { color:#f7f8f8; border-color:#3a3a3a; }
+  .install-body { padding:22px; font-family:var(--mono); font-size:13.5px; line-height:1.7; color:#b4b4b4; overflow-x:auto; flex:1; }
+  .install-body .cmt { color:#8a8f98; } .install-body .key { color:#f7f8f8; } .install-body .str { color:var(--accent); }
+
+  /* FAQ */
+  .faq-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  .faq-item { border-radius:12px; background:var(--surface-2); border:1px solid var(--border-subtle); padding:0 22px; transition:border-color .2s ease; }
+  .light .faq-item { box-shadow:inset 0 1px 0 var(--inner-hi), 0 1px 2px rgba(10,11,13,0.04); }
+  .faq-item[open] { border-color:var(--border); }
+  .faq-item summary { list-style:none; cursor:pointer; padding:20px 0; display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:15.5px; font-weight:500; color:var(--text); }
+  .faq-item summary::-webkit-details-marker { display:none; }
+  .faq-item summary .pl { font-family:var(--mono); color:var(--text-faint); font-size:20px; line-height:1; transition:transform .25s var(--spring), color .2s; }
+  .faq-item[open] summary .pl { transform:rotate(45deg); color:var(--accent); }
+  .faq-item .faq-a { padding:0 0 22px; font-size:14px; color:var(--text-muted); line-height:1.6; }
+  .faq-item .faq-a code { font-family:var(--mono); font-size:13px; color:var(--text); }
+
+  /* FINAL + footer */
+  .final { text-align:center; padding:136px 0; overflow:hidden; background:var(--canvas); }
+  .final-grid { position:absolute; inset:0; z-index:0; pointer-events:none; background-image:linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px); background-size:58px 58px; -webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 50%, #000 18%, transparent 70%); mask-image:radial-gradient(ellipse 70% 80% at 50% 50%, #000 18%, transparent 70%); }
+  .final-glow { position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:980px; height:460px; background:radial-gradient(ellipse at center, var(--accent-wash) 0%, transparent 58%); pointer-events:none; }
+  .final-inner { position:relative; z-index:2; max-width:680px; margin:0 auto; }
+  .final h2 { font-size:clamp(38px,5.2vw,62px); line-height:1.04; letter-spacing:-0.045em; }
+  .final .lede { margin:24px auto 38px; }
+  .final-ctas { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  footer { border-top:1px solid var(--border-subtle); padding:64px 0 0; background:var(--canvas); --bg-app:#08090a; overflow:hidden; }
+  .foot-top { display:flex; gap:64px; flex-wrap:wrap; justify-content:space-between; }
+  .foot-brand { max-width:280px; }
+  .foot-brand .logo { color:#f7f8f8; margin-bottom:14px; }
+  .foot-brand p { font-size:14px; color:var(--text-faint); line-height:1.5; }
+  .foot-cols { display:flex; gap:56px; flex-wrap:wrap; }
+  .foot-col h4 { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-faint); font-weight:500; margin-bottom:14px; }
+  .foot-col a { display:block; font-size:14px; color:var(--text-muted); text-decoration:none; padding:5px 0; transition:color .15s; }
+  .foot-col a:hover { color:var(--text); }
+  .foot-bottom { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-top:48px; padding-top:24px; border-top:1px solid var(--border-subtle); font-size:13px; color:var(--text-faint); }
+  .foot-social { display:flex; gap:18px; }
+  .foot-social a { color:var(--text-faint); text-decoration:none; } .foot-social a:hover { color:var(--text); }
+  .foot-wordmark { margin-top:40px; position:relative; height:150px; }
+  .foot-wordmark svg { position:absolute; left:var(--pad); right:var(--pad); width:calc(100% - 2*var(--pad)); top:0; height:auto; color:#595b68;
+    -webkit-mask-image:radial-gradient(circle at center, #000 1.7px, transparent 2.2px), linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+    -webkit-mask-size:5px 5px, 100% 100%; -webkit-mask-composite:source-in;
+    mask-image:radial-gradient(circle at center, #000 1.7px, transparent 2.2px), linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+    mask-size:5px 5px, 100% 100%; mask-composite:intersect; }
+
+  /* MOTION — spring reveal + stagger */
+  .reveal { opacity:0; transform:translateY(18px); transition:opacity .6s var(--spring), transform .6s var(--spring); }
+  .reveal.in { opacity:1; transform:none; }
+  .stagger > * { opacity:0; transform:translateY(16px); transition:opacity .55s var(--spring), transform .55s var(--spring); }
+  .stagger.in > * { opacity:1; transform:none; }
+  .stagger.in > *:nth-child(1){transition-delay:.04s} .stagger.in > *:nth-child(2){transition-delay:.10s}
+  .stagger.in > *:nth-child(3){transition-delay:.16s} .stagger.in > *:nth-child(4){transition-delay:.22s}
+  .stagger.in > *:nth-child(5){transition-delay:.28s} .stagger.in > *:nth-child(6){transition-delay:.34s}
+  .stagger.in > *:nth-child(7){transition-delay:.40s} .stagger.in > *:nth-child(8){transition-delay:.46s}
+  @media (prefers-reduced-motion:reduce){ .reveal,.stagger>*{opacity:1!important;transform:none!important;transition:none!important} .dotm-mini i{animation:none} }
+
+  /* ===== RESPONSIVE ===== */
+  /* large monitors */
+  @media (min-width:1700px){ :root{ --content:1560px; --body:1240px; --rail-x:clamp(40px,3.6vw,80px); } }
+  /* laptop / small desktop */
+  @media (max-width:1200px){ :root{ --gap:96px; } }
+  /* tablet */
+  @media (max-width:1024px){
+    :root{ --gap:84px; }
+    .mcp-grid{ grid-template-columns:repeat(3,1fr); }
+    .feature-row{ gap:36px; }
+    .callout{ width:230px; right:0; }
+  }
+  @media (max-width:900px){
+    :root{ --gap:72px; }
+    .nav-links{ display:none; }
+    .problem-grid,.bento,.shadow-grid,.stat-grid{ grid-template-columns:1fr; }
+    .bento-right{ grid-template-rows:none; }
+    .mcp-grid{ grid-template-columns:repeat(2,1fr); }
+    .compare-grid{ grid-template-columns:1fr; } .vs-badge{ display:none; }
+    .feature-row,.faq-grid{ grid-template-columns:1fr; gap:28px; }
+    .feature-row.flip .feat-copy{ order:0; }
+    .callout{ display:none; } .product-frame{ transform:none; }
+    .pf-sidebar{ display:none; }
+  }
+  /* mobile */
+  @media (max-width:600px){
+    :root{ --gap:60px; }
+    .hero{ padding:84px 0 72px; }
+    .hero-ctas{ flex-direction:column; align-items:stretch; } .hero-ctas .btn{ justify-content:center; }
+    .nav-right .btn-secondary{ display:none; }
+    .display{ font-size:clamp(34px,9vw,46px); }
+    .hero .lede{ font-size:16.5px; }
+    .agents{ gap:18px 22px; margin-top:40px; }
+    .stage{ margin-top:44px; }
+    .pf-body{ min-height:0; }
+    .mcp-grid{ grid-template-columns:1fr 1fr; gap:12px; }
+    .mcp-tile{ padding:16px; }
+    .statbox .n{ font-size:48px; }
+    .quote-card{ padding:28px 24px; } .quote-card blockquote{ font-size:21px; }
+    .dec{ padding:24px; } .dec-feature h3{ font-size:24px; }
+    .feat-copy h3{ font-size:24px; }
+    .mcp-row{ flex-direction:column; align-items:flex-start; gap:8px; } .mcp-row .res{ text-align:left; }
+    .rw-flow{ flex-direction:column; } .rw-sep{ transform:rotate(90deg); }
+    .step{ flex-direction:column; align-items:flex-start; gap:8px; } .step .snum{ width:auto; }
+    .foot-wordmark{ height:90px; }
+  }
+  @media (max-width:380px){ .mcp-grid{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="aegis-logo" viewBox="0 0 509 150">
+    <path d="M345.418 34.9929C359.998 33.9269 367.918 38.1559 377.368 48.7429C377.398 44.9169 377.578 40.9139 377.688 37.0729L389.908 37.2499C390.078 55.1309 390.148 73.0129 390.108 90.8949C390.098 103.79 391.448 121.954 386.068 133.547C377.578 151.132 352.908 151.847 336.538 147.268C324.258 143.836 318.928 135.201 316.288 123.527L325.418 123.546C326.618 123.619 327.808 123.691 329.008 123.764C331.188 126.083 333.258 130.165 335.438 132.303C343.328 140.038 363.458 139.67 371.118 131.983C378.218 124.863 376.718 111.77 376.608 102.447C364.638 118.056 343.708 121.401 327.478 109.674C310.278 97.2479 310.028 62.3699 322.848 46.8569C329.178 39.2089 335.478 36.2499 345.418 34.9929Z" fill="currentColor"/>
+    <path d="M347.698 47.3998C361.328 46.8098 371.888 50.4648 375.428 64.9398C379.378 81.0528 375.547 99.5708 357.797 104.126C329.217 107.89 322.097 78.8308 332.847 57.0908C335.627 51.4618 341.748 48.6818 347.698 47.3998Z" fill="var(--bg-app)"/>
+    <path d="M163.677 9.26421L182.282 9.1582C195.11 45.7382 208.21 82.2222 221.581 118.607L206.472 118.679C203.112 109.304 199.853 99.8932 196.695 90.4472L180.747 90.5412L147.68 90.5092C144.669 99.7252 140.986 109.405 137.794 118.666L122.904 118.593C135.686 82.9252 149.703 44.4022 163.677 9.26421Z" fill="currentColor"/>
+    <path d="M172.115 22.5889C175.208 26.5459 189.505 69.8339 192.743 78.7439C185.955 79.0889 178.22 78.9909 171.357 79.0529L151.348 79.1679C157.268 61.6129 165.272 39.8649 172.115 22.5889Z" fill="var(--bg-app)"/>
+    <path d="M259.653 35.003C261.059 34.904 262.467 34.846 263.877 34.829C279.19 34.737 293.928 41.68 299.418 56.736C302.588 65.453 302.208 73.212 302.078 82.292L238.637 82.461C238.79 85.098 239.062 88.874 239.779 91.334C246.35 113.889 275.49 116.62 286.614 96.072C287.258 94.198 287.228 94.019 288.738 92.872C291.348 92.455 297.968 92.412 300.538 93.023C302.168 96.509 297.808 104.904 295.748 107.917C286.721 122.874 251.176 125.048 238.973 113.862C213.062 90.112 221.32 39.876 259.653 35.003Z" fill="currentColor"/>
+    <path d="M263.089 46.2569C280.507 45.2649 286.921 54.6858 289.007 70.5468L266.199 70.5688C256.932 70.6218 247.664 70.5658 238.397 70.4018C241.499 54.9198 246.921 48.2299 263.089 46.2569Z" fill="var(--bg-app)"/>
+    <path d="M48.4185 0C60.8585 6.029 78.7735 16 90.7575 23.168L90.7155 105.087C85.9055 110.418 79.8045 116.23 74.6665 121.364C68.8785 127.141 63.0435 132.871 57.1615 138.552L56.8185 41.095C54.3915 39.589 50.9745 37.879 48.3965 36.494L48.4185 0Z" fill="currentColor"/>
+    <path d="M41.8296 0.954102L42.8675 1.3331L42.8186 36.2831L31.6075 41.3221L31.7315 85.9831C21.7305 90.1371 11.2725 95.2671 1.26554 99.7251L0.836519 99.6171C-0.219481 97.7581 0.031559 29.9781 0.014559 22.4171C13.2846 15.2981 28.3066 7.3931 41.8296 0.954102Z" fill="currentColor"/>
+    <path d="M467.078 35.0319C486.848 33.2609 504.578 39.3769 507.548 61.0239L494.038 60.8449C488.658 46.4869 483.678 47.5959 469.958 46.0909C454.238 44.3659 446.638 62.6739 459.808 68.1179C471.758 73.0589 491.298 69.6699 502.658 79.5429C509.238 85.2559 509.988 94.3119 507.768 102.5C503.028 117.179 489.888 120.031 476.668 120.908C460.018 121.264 440.978 117.493 438.128 97.8139C437.828 95.7389 437.258 94.2439 438.158 92.2139C440.618 91.4179 447.398 91.7349 450.328 91.7569C454.528 110.44 462.668 109.921 480.168 109.485C494.808 109.119 502.458 91.9429 489.308 85.9839C475.388 79.6699 443.228 85.3909 440.458 62.9249C438.138 44.0399 450.288 36.6489 467.078 35.0319Z" fill="currentColor"/>
+    <path d="M410.057 37.3889L423.607 37.3789L423.547 118.48L409.707 118.508C409.697 91.7739 409.417 64.0809 410.057 37.3889Z" fill="currentColor"/>
+    <path d="M26.6205 94.7632C28.2555 95.4922 47.3405 118.018 50.7005 121.438L50.7445 139.295C45.9555 136.403 41.1645 133.149 36.4835 130.053C25.1905 122.19 12.9655 113.618 1.39551 106.34C9.45151 102.332 18.3765 98.4892 26.6205 94.7632Z" fill="currentColor"/>
+    <path d="M409.087 7.9209L424.407 8.0049C424.337 13.1349 424.407 18.4139 424.407 23.5569L408.987 23.5699L409.087 7.9209Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ic-freeze" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2v20M4 7l16 10M20 7L4 17M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M4 7l.3 4M4 7l4-.3M20 17l-.3-4M20 17l-4 .3"/></symbol>
+  <symbol id="ic-cifail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></symbol>
+  <symbol id="ic-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12"/></symbol>
+  <symbol id="ic-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M8.5 7.5C13 7.5 18 8 18 12c0 3-3 4-6 4.5"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></symbol>
+  <symbol id="ic-pr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V11a4 4 0 0 0-4-4h-3M12.5 4.5L11 7l2.5 1.5"/></symbol>
+</svg>
+
+<nav id="nav">
+  <span class="xmark" style="left:var(--rail-x); top:auto; bottom:0; transform:translate(-50%,50%);"></span>
+  <span class="xmark" style="right:var(--rail-x); left:auto; top:auto; bottom:0; transform:translate(50%,50%);"></span>
+  <div class="nav-inner">
+    <div class="nav-left">
+      <a href="#nav" class="logo" aria-label="Aegis"><svg class="logo-mark" viewBox="0 0 509 150"><use href="#aegis-logo"/></svg></a>
+      <div class="nav-links"><a href="#product">Product</a><a href="#architecture">Architecture</a><a href="#connectors">Connectors</a><a href="#docs">Docs</a></div>
+    </div>
+    <div class="nav-right">
+      <a href="https://app.runaegis.co/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Sign in</a>
+      <a href="https://app.runaegis.co/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Start free</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero dark-zone">
+  <div class="grain"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy reveal">
+      <p class="eyebrow"><span class="enum">00</span> AI agent governance platform</p>
+      <h1 class="display">The control plane for<br>AI agents in production.</h1>
+      <p class="lede">Every agent action gets reviewed before it runs. In front of Claude Code, Cursor, Codex, and Devin. No SDK, no migration.</p>
+      <div class="hero-ctas">
+        <a href="https://app.runaegis.co/" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><span class="dotm-mini"><i style="--o:0"></i><i style="--o:1"></i><i style="--o:2"></i><i style="--o:7"></i><i style="--o:8"></i><i style="--o:3"></i><i style="--o:6"></i><i style="--o:5"></i><i style="--o:4"></i></span> Get started for free <span class="arrow">&rarr;</span></a>
+        <a href="https://cal.com/runaegis/30min" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Book a demo <span class="arrow">&rarr;</span></a>
+      </div>
+    </div>
+
+    <div class="agents reveal">
+      <span class="agents-label">Works with</span>
+      <div class="brandrow">
+        <span class="brand"><img src="https://cdn.simpleicons.org/anthropic/b4b4b4" alt="Claude Code"><span class="mono-fallback">Claude Code</span></span>
+        <span class="brand"><img src="https://cdn.simpleicons.org/openai/b4b4b4" alt="Codex"><span class="mono-fallback">Codex</span></span>
+        <span class="brand"><img src="https://cdn.simpleicons.org/github/b4b4b4" alt="Copilot"><span class="mono-fallback">Copilot</span></span>
+        <span class="brand"><span class="label">Cursor</span></span>
+        <span class="brand"><span class="label">Devin</span></span>
+        <span class="brand"><span class="label">Windsurf</span></span>
+        <span class="brand"><span class="label" style="color:var(--text-faint)">+ any MCP agent</span></span>
+      </div>
+    </div>
+
+    <div class="stage reveal">
+      <div class="product-floor"></div>
+      <div class="product-frame">
+        <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+        <div class="pf-topbar"><div class="pf-dots"><span></span><span></span><span></span></div><span class="pf-title">Aegis Dashboard</span><span class="pf-url">app.runaegis.co/dashboard/runs</span></div>
+        <div class="pf-body">
+          <aside class="pf-sidebar">
+            <div class="pf-side-group"><div class="pf-side-label">Overview</div><div class="pf-side-item"><span class="ico"></span> Dashboard</div><div class="pf-side-item active"><span class="ico"></span> Runs</div><div class="pf-side-item"><span class="ico"></span> Sessions</div><div class="pf-side-item"><span class="ico"></span> Approvals</div></div>
+            <div class="pf-side-group"><div class="pf-side-label">Govern</div><div class="pf-side-item"><span class="ico"></span> Policies</div><div class="pf-side-item"><span class="ico"></span> Audit Trail</div><div class="pf-side-item"><span class="ico"></span> Freeze Windows</div></div>
+          </aside>
+          <main class="pf-main">
+            <div class="pf-main-head"><span class="pf-main-title">Runs</span><span class="pf-filter">last 24h · 96 actions</span></div>
+            <table class="pf-table">
+              <thead><tr><th>Agent</th><th>Tool</th><th>semantic_type</th><th>Decision</th></tr></thead>
+              <tbody>
+                <tr><td class="pf-agent">cursor-agent</td><td class="pf-tool">push_files &rarr; main</td><td><span class="stype">protected_branch_write</span></td><td><span class="chip rewrite"><span class="cd"></span>REWRITE</span></td></tr>
+                <tr><td class="pf-agent">claude-code</td><td class="pf-tool">create_branch</td><td><span class="stype">working_commit</span></td><td><span class="chip allow"><span class="cd"></span>ALLOW</span></td></tr>
+                <tr><td class="pf-agent">cursor-agent</td><td class="pf-tool">terraform_apply</td><td><span class="stype">sensitive_path_change</span></td><td><span class="chip deny"><span class="cd"></span>DENY</span></td></tr>
+                <tr><td class="pf-agent">devin</td><td class="pf-tool">trigger_workflow</td><td><span class="stype">large_blast_radius_change</span></td><td><span class="chip approval"><span class="cd"></span>APPROVAL</span></td></tr>
+                <tr><td class="pf-agent">claude-code</td><td class="pf-tool">push_files</td><td><span class="stype">credential_exposure</span></td><td><span class="chip deny"><span class="cd"></span>DENY</span></td></tr>
+                <tr><td class="pf-agent">cursor-agent</td><td class="pf-tool">commit &rarr; aegis_workstation</td><td><span class="stype">ephemeral_force_push</span></td><td><span class="chip allow"><span class="cd"></span>ALLOW</span></td></tr>
+              </tbody>
+            </table>
+          </main>
+        </div>
+      </div>
+      <div class="callout">
+        <div class="co-head"><span class="cd"></span>Rewrite · live</div>
+        <div class="co-line">push_files &rarr; main</div>
+        <div class="co-line" style="color:#7d52f4">&rarr; aegis_workstation</div>
+        <div class="co-sub">PR #47 opened · agent never stopped</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="seam seam-down"><div class="seam-fill"></div><div class="seam-dots"></div></div>
+
+<!-- PROBLEM -->
+<section class="band light">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow"><span class="enum">01</span> The problem</p>
+      <h2 class="section-title">Agents already ship to production. Nothing checks what they are about to do.</h2>
+    </div>
+    <div class="problem-grid stagger reveal">
+      <div class="gcard quote-card">
+        <div class="qm">Real incident</div>
+        <blockquote>"Claude Code wiped 2.5 years of production data via a Terraform destroy. I watched it happen in real time. There was nothing to catch it."</blockquote>
+        <div class="attr"><span class="nm">Alexey Grigorev</span><span class="mt">Founder, DataTalksClub · March 2026</span></div>
+      </div>
+      <div class="incident-feed">
+        <div class="gcard ilog hov"><div class="top"><span class="date">MAR 8 · 2026</span><span class="tag">data loss</span></div><h3>Claude Code &rarr; terraform destroy</h3><p>Production database lost. No approval gate. No undo.</p></div>
+        <div class="gcard ilog hov"><div class="top"><span class="date">APR 22 · 2026</span><span class="tag">credential leak</span></div><h3>Bitwarden CLI supply chain attack</h3><p>Compromised npm package exfiltrated developer credentials.</p></div>
+        <div class="gcard ilog hov"><div class="top"><span class="date">APR 30 · 2026</span><span class="tag">injection</span></div><h3>OpenAI Codex &rarr; branch injection</h3><p>Malicious branch names triggered command execution.</p></div>
+      </div>
+    </div>
+    <div class="stat-grid stagger reveal">
+      <div class="gcard statbox"><span class="n">75%</span><span class="t">of enterprise engineering teams now run AI coding agents in production.</span></div>
+      <div class="gcard statbox"><span class="n accent">0</span><span class="t">governance platforms exist for cross-vendor agent actions. Until Aegis.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DECISIONS -->
+<section class="band light" id="product">
+  <div class="container">
+    <div class="section-head reveal"><p class="eyebrow"><span class="enum">02</span> What Aegis does</p><h2 class="section-title">Every action gets one of four decisions.</h2></div>
+    <div class="bento stagger reveal">
+      <div class="gcard dec dec-feature hov">
+        <span class="dotm dotm-corner"></span>
+        <span class="moat-badge">The moat</span>
+        <span class="dlabel d-rewrite"><span class="cd"></span>Rewrite</span>
+        <h3>Transform the unsafe action into a safe one.</h3>
+        <p>An agent pushes straight to main. Instead of blocking it, Aegis creates a branch, pushes there, and opens a PR. The agent never stops. No competitor does this.</p>
+        <div class="rw-flow">
+          <div class="rw-node bad"><span class="rl">Agent</span><span class="rv">push &rarr; main</span></div>
+          <span class="rw-sep">&rarr;</span>
+          <div class="rw-node"><span class="rl">Aegis</span><span class="rv">intercept</span></div>
+          <span class="rw-sep">&rarr;</span>
+          <div class="rw-node good"><span class="rl">Result</span><span class="rv">PR #47 opened</span></div>
+        </div>
+      </div>
+      <div class="bento-right">
+        <div class="gcard dec dec-sm hov"><span class="dlabel d-allow"><span class="cd"></span>Allow</span><h3>Forward</h3><p>Safe reads and writes pass straight through.</p><div class="dec-inset term"><span class="pmt">&rsaquo;</span>create_branch <span style="color:var(--allow)">allowed</span></div></div>
+        <div class="gcard dec dec-sm hov"><span class="dlabel d-deny"><span class="cd"></span>Deny</span><h3>Block</h3><p>Secrets, freeze-window deploys, destroys. Blocked with the reason.</p><div class="dec-inset term"><span class="pmt">&rsaquo;</span>terraform_destroy <span style="color:var(--deny)">denied</span></div></div>
+        <div class="gcard dec dec-sm hov"><span class="dlabel d-approval"><span class="cd"></span>Require approval</span><h3>Gate</h3><p>Risky actions pause and ping a human in Slack.</p><div class="dec-inset term"><span class="pmt">&rsaquo;</span>deploy.yml <span style="color:var(--approval)">awaiting</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAME ACTION -->
+<section class="band light">
+  <div class="container">
+    <div class="section-head reveal"><p class="eyebrow"><span class="enum">03</span> Governance in action</p><h2 class="section-title">The context decides. Not the command.</h2><p class="lede">Who is pushing, what is failing, whether a release freeze is on. That flips the answer.</p></div>
+    <div class="compare-grid stagger reveal">
+      <div class="vs-badge">vs</div>
+      <div class="gcard compare">
+        <div class="compare-head"><span class="lbl">Agent action</span><span class="chip deny"><span class="cd"></span>DENY</span></div>
+        <div class="cmd-block term"><span class="pmt">$</span>create branch from main</div>
+        <div class="ctx-label">Context</div>
+        <div class="ctx-item"><svg><use href="#ic-freeze"/></svg> Release freeze active until <code>18:00 UTC</code></div>
+        <div class="ctx-item"><svg><use href="#ic-cifail"/></svg> CI failing on <code>api-service</code></div>
+        <div class="ctx-item"><svg><use href="#ic-ticket"/></svg> Non-emergency ticket <code>JIRA-4521</code></div>
+        <div class="compare-outcome"><span class="outcome-label outcome-blocked"><span class="cd"></span>Blocked</span><p>Release freeze active until 18:00 UTC. Contact <code>@platform-lead</code> for emergency override.</p></div>
+      </div>
+      <div class="gcard compare">
+        <div class="compare-head"><span class="lbl">Agent action</span><span class="chip allow"><span class="cd"></span>ALLOW</span></div>
+        <div class="cmd-block term"><span class="pmt">$</span>git push --force</div>
+        <div class="ctx-label">Context</div>
+        <div class="ctx-item"><svg><use href="#ic-branch"/></svg> Aegis-managed branch</div>
+        <div class="ctx-item"><svg><use href="#ic-user"/></svg> Same session owner, created 4 min ago</div>
+        <div class="ctx-item"><svg><use href="#ic-pr"/></svg> No open PR, pre-PR workflow stage</div>
+        <div class="compare-outcome"><span class="outcome-label outcome-allowed"><span class="cd"></span>Allowed</span><p>No alert. No interruption. The agent keeps working.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="band light" id="architecture">
+  <div class="container">
+    <div class="section-head center reveal"><p class="eyebrow" style="justify-content:center"><span class="enum">04</span> Architecture</p><h2 class="section-title">How every action gets a decision.</h2><p class="lede">No model guessing in the decision path. Same input, same answer, every time.</p></div>
+    <div class="arch reveal">
+      <div class="arch-cap"><span class="acl">Agent</span><img src="https://cdn.simpleicons.org/anthropic/86888f" alt="Claude"><img src="https://cdn.simpleicons.org/openai/86888f" alt="Codex"><img src="https://cdn.simpleicons.org/github/86888f" alt="Copilot"></div>
+      <div class="arch-conn"></div>
+      <div class="layer"><div class="lnum">L1</div><div class="layer-body"><h3>Interception &amp; Normalization</h3><p>Every tool call is normalized to a canonical action model: <code>push_commit</code>, <code>terraform_apply</code>, <code>execute_migration</code>. Policies become portable across every agent and tool.</p></div></div>
+      <div class="arch-conn"></div>
+      <div class="layer moat"><div class="lnum">L2</div><div class="layer-body"><h3>Contextual Intelligence · CIL <span class="moat-pill">The moat</span></h3><p>A deterministic semantic classifier assembles four contexts before every policy, then outputs <code>semantic_type</code> and <code>blast_radius</code>. Same action, opposite decision depending on context. Microsecond latency.</p><div class="ctx-chips"><span>SessionContext</span><span>RepoContext</span><span>BranchContext</span><span>EnvContext</span></div></div></div>
+      <div class="arch-conn"></div>
+      <div class="layer"><div class="lnum">L3</div><div class="layer-body"><h3>Governance &amp; Execution Runtime</h3><p>Retries, idempotency, dead-letter queue, replay. Every step written to an immutable audit trail.</p><div class="dec-chips"><span class="chip allow"><span class="cd"></span>ALLOW</span><span class="chip deny"><span class="cd"></span>DENY</span><span class="chip rewrite"><span class="cd"></span>REWRITE</span><span class="chip approval"><span class="cd"></span>REQUIRE_APPROVAL</span></div></div></div>
+      <div class="arch-conn"></div>
+      <div class="arch-cap"><span class="acl">Downstream MCP</span><img src="https://cdn.simpleicons.org/github/86888f" alt="GitHub"><img src="https://cdn.simpleicons.org/slack/86888f" alt="Slack"><img src="https://cdn.simpleicons.org/terraform/86888f" alt="Terraform"><img src="https://cdn.simpleicons.org/postgresql/86888f" alt="Postgres"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="band light">
+  <div class="container">
+    <div class="section-head reveal"><p class="eyebrow"><span class="enum">05</span> Features</p><h2 class="section-title">What you get under the hood.</h2></div>
+
+    <div class="feature-row reveal">
+      <div class="feat-copy">
+        <p class="eyebrow"><span class="dotm" style="--dm:14px"></span> Contextual Intelligence</p>
+        <h3>Four contexts, assembled before every decision.</h3>
+        <p>The classifier does not look at the command alone. It pulls four live context structs, then maps the action to a semantic_type and a blast_radius. Deterministic. No LLM in the path.</p>
+        <div class="feat-list">
+          <div class="fl"><span class="dotm"></span> 10 canonical semantic types</div>
+          <div class="fl"><span class="dotm"></span> blast_radius scoring, minimal to critical</div>
+          <div class="fl"><span class="dotm"></span> microsecond latency, fully auditable</div>
+        </div>
+      </div>
+      <div class="feat-visual">
+        <div class="fv-label">Decision inputs <span class="dotm"></span></div>
+        <div class="ctx-row4">
+          <div class="ctxbox"><div class="ct">SessionContext</div><div class="cf">push_count · denial_count</div></div>
+          <div class="ctxbox"><div class="ct">RepoContext</div><div class="cf">protected · freeze_active</div></div>
+          <div class="ctxbox"><div class="ct">BranchContext</div><div class="cf">aegis_managed · open_pr</div></div>
+          <div class="ctxbox"><div class="ct">EnvContext</div><div class="cf">env_tier · incident</div></div>
+        </div>
+        <div class="ctx-merge">&darr;</div>
+        <div class="ctx-out">semantic_type <b>protected_branch_write</b> · <b>high</b></div>
+      </div>
+    </div>
+
+    <div class="feature-row flip reveal">
+      <div class="feat-copy">
+        <p class="eyebrow"><span class="dotm" style="--dm:14px"></span> Audit &amp; compliance</p>
+        <h3>Every decision is evidence, not a log line.</h3>
+        <p>Each action is written immutably with its full context snapshot, the policy that fired, and the decision. Export the whole trail as a SOC 2 evidence pack in one click.</p>
+        <div class="feat-list">
+          <div class="fl"><span class="dotm"></span> Immutable, exportable trail</div>
+          <div class="fl"><span class="dotm"></span> Full 4-context snapshot per action</div>
+          <div class="fl"><span class="dotm"></span> SOC 2 / HIPAA evidence export</div>
+        </div>
+      </div>
+      <div class="feat-visual">
+        <div class="fv-label">Audit trail <span class="dotm"></span></div>
+        <div class="audit-row"><span class="ts">14:02:09</span><span class="ac">push_files &rarr; main</span><span class="chip rewrite"><span class="cd"></span>REWRITE</span></div>
+        <div class="audit-row"><span class="ts">14:01:55</span><span class="ac">terraform_apply &rarr; prod</span><span class="chip deny"><span class="cd"></span>DENY</span></div>
+        <div class="audit-row"><span class="ts">14:01:30</span><span class="ac">trigger_workflow deploy.yml</span><span class="chip approval"><span class="cd"></span>APPR</span></div>
+        <div class="audit-row"><span class="ts">14:00:12</span><span class="ac">create_branch feature/x</span><span class="chip allow"><span class="cd"></span>ALLOW</span></div>
+        <div class="evidence-chip"><span class="dotm"></span> Export SOC 2 evidence pack &middot; PDF</div>
+      </div>
+    </div>
+
+    <div class="feature-row reveal">
+      <div class="feat-copy">
+        <p class="eyebrow"><span class="dotm" style="--dm:14px"></span> Policy engine</p>
+        <h3>23 policies. Freeze windows. Kill switches.</h3>
+        <p>Toggle policies per workspace, schedule release freezes, and keep an org-wide kill switch one click away. Every policy is written against canonical actions, so it works on every connector.</p>
+        <div class="feat-list">
+          <div class="fl"><span class="dotm"></span> 23 policies across safety, access, compliance</div>
+          <div class="fl"><span class="dotm"></span> Per-repo freeze windows</div>
+          <div class="fl"><span class="dotm"></span> Org-wide read-only kill switch</div>
+        </div>
+      </div>
+      <div class="feat-visual">
+        <div class="fv-label">Policies <span class="dotm"></span></div>
+        <div class="pol-row"><span class="pn">Protected branch write</span><div style="display:flex;align-items:center;gap:12px"><span class="pd" style="color:var(--rewrite)">REWRITE</span><span class="toggle on"></span></div></div>
+        <div class="pol-row"><span class="pn">IaC hard lock (Terraform)</span><div style="display:flex;align-items:center;gap:12px"><span class="pd" style="color:var(--deny)">DENY</span><span class="toggle on"></span></div></div>
+        <div class="pol-row"><span class="pn">Migration gate</span><div style="display:flex;align-items:center;gap:12px"><span class="pd" style="color:var(--approval)">APPROVAL</span><span class="toggle on"></span></div></div>
+        <div class="pol-row"><span class="pn">Credential exposure shield</span><div style="display:flex;align-items:center;gap:12px"><span class="pd" style="color:var(--deny)">DENY</span><span class="toggle on"></span></div></div>
+        <div class="pol-row"><span class="pn">Secret rotation gate</span><div style="display:flex;align-items:center;gap:12px"><span class="pd" style="color:var(--text-faint)">OFF</span><span class="toggle"></span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MULTI-MCP -->
+<section class="band light" id="connectors">
+  <div class="container">
+    <div class="section-head reveal"><p class="eyebrow"><span class="enum">06</span> Multi-MCP</p><h2 class="section-title">One control plane. Every tool your agents touch.</h2><p class="lede">The canonical action model makes every policy portable. Add a connector, inherit every rule on day one.</p></div>
+    <div class="mcp-grid stagger reveal">
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/github" alt="GitHub"></div><div><div class="mt-name">GitHub</div><div class="mt-sub">live · rewrite</div></div></div>
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/slack" alt="Slack"></div><div><div class="mt-name">Slack</div><div class="mt-sub">1 week · approval</div></div></div>
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/linear" alt="Linear"></div><div><div class="mt-name">Linear</div><div class="mt-sub">read</div></div></div>
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/terraform" alt="Terraform"></div><div><div class="mt-name">Terraform</div><div class="mt-sub">deny</div></div></div>
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/githubactions" alt="GitHub Actions"></div><div><div class="mt-name">GitHub Actions</div><div class="mt-sub">approval</div></div></div>
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/postgresql" alt="Postgres"></div><div><div class="mt-name">Postgres</div><div class="mt-sub">deny</div></div></div>
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/jira" alt="Jira"></div><div><div class="mt-name">Jira</div><div class="mt-sub">read</div></div></div>
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/datadog" alt="Datadog"></div><div><div class="mt-name">Datadog</div><div class="mt-sub">deny</div></div></div>
+    </div>
+    <div class="mcp-rows reveal">
+      <div class="mcp-row"><span class="cmd">cursor-agent push_files &rarr; main</span><span class="chip rewrite"><span class="cd"></span>REWRITE</span><span class="res">PR #47 opened on aegis_workstation</span></div>
+      <div class="mcp-row"><span class="cmd">cursor-agent trigger_workflow &rarr; deploy.yml</span><span class="chip approval"><span class="cd"></span>APPROVAL</span><span class="res">Awaiting @platform-lead in #deployments</span></div>
+      <div class="mcp-row"><span class="cmd">cursor-agent terraform_apply &rarr; production</span><span class="chip deny"><span class="cd"></span>DENY</span><span class="res">T1 IaC Hard Lock. Agents never apply infra.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SHADOW MODE -->
+<section class="band light">
+  <div class="container">
+    <div class="section-head reveal"><p class="eyebrow"><span class="enum">07</span> Go to market</p><h2 class="section-title">Install in 15 minutes. Watch for a week. Enforce when you are ready.</h2></div>
+    <div class="shadow-grid reveal">
+      <div class="steps-col stagger reveal">
+        <div class="gcard step hov"><span class="snum">15 min</span><div class="sb"><div class="slabel">Install</div><p>Add Aegis to your agent's MCP config. No code changes. It watches, it does not block.</p></div></div>
+        <div class="gcard step hov"><span class="snum">7 days</span><div class="sb"><div class="slabel">Risk report</div><p>See what we would have blocked, rewritten, or sent for sign-off, with full context.</p></div></div>
+        <div class="gcard step hov"><span class="snum">Enforce</span><div class="sb"><div class="slabel">Convert</div><p>Turn on policies one at a time. The first rewrite saves a push to main, and they are sold.</p></div></div>
+      </div>
+      <div class="install-card">
+        <div class="install-head"><span class="il">Add to your agent's MCP config</span><button class="copy-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('snip').innerText)">Copy</button></div>
+        <pre class="install-body" id="snip"><span class="cmt"># Cursor / Claude Code / Devin / Windsurf</span>
+{
+  <span class="key">"mcpServers"</span>: {
+    <span class="key">"aegis"</span>: {
+      <span class="key">"url"</span>: <span class="str">"https://mcp.runaegis.co/v1/&lt;your-room-id&gt;"</span>
+    }
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="band light">
+  <div class="container">
+    <div class="section-head reveal"><p class="eyebrow"><span class="enum">08</span> FAQ</p><h2 class="section-title">Questions engineers ask first.</h2></div>
+    <div class="faq-grid stagger reveal">
+      <details class="faq-item"><summary>Do I have to change how my agents work? <span class="pl">+</span></summary><div class="faq-a">No SDK, no migration, no code changes. You add one line to your agent's MCP config pointing at <code>mcp.runaegis.co</code>. Aegis sits in front of the tools the agent already calls.</div></details>
+      <details class="faq-item"><summary>Is there an LLM in the decision path? <span class="pl">+</span></summary><div class="faq-a">No. The Layer 2 classifier is deterministic. The same action in the same context always returns the same decision. That is what makes it auditable and microsecond-fast.</div></details>
+      <details class="faq-item"><summary>How does REWRITE actually work? <span class="pl">+</span></summary><div class="faq-a">When an agent pushes to a protected branch, Aegis creates a branch off the working tree, pushes there, opens a PR, and returns the PR URL to the agent. The agent keeps moving. The danger never lands.</div></details>
+      <details class="faq-item"><summary>What is the latency overhead? <span class="pl">+</span></summary><div class="faq-a">Classification runs in microseconds. Safe reads and writes pass straight through, so the agent does not notice Aegis is there until a policy actually fires.</div></details>
+      <details class="faq-item"><summary>Where does my code and data go? <span class="pl">+</span></summary><div class="faq-a">Aegis proxies tool calls and stores the audit trail. Nothing trains a model on your data. Enterprise runs in your own VPC with a private LLM for action summaries.</div></details>
+      <details class="faq-item"><summary>Which agents and tools are supported? <span class="pl">+</span></summary><div class="faq-a">Claude Code, Cursor, Codex, Devin, and Windsurf today, plus any MCP-compatible agent. GitHub is live; Slack, Linear, Terraform, GitHub Actions, and Postgres are rolling out.</div></details>
+      <details class="faq-item"><summary>Can I start without enforcing anything? <span class="pl">+</span></summary><div class="faq-a">Yes. Shadow Mode installs in 15 minutes and only watches. After a week you get a risk report of what would have been blocked, rewritten, or sent for approval, then you turn on policies one at a time.</div></details>
+      <details class="faq-item"><summary>Is it SOC 2 ready? <span class="pl">+</span></summary><div class="faq-a">Every decision is written to an immutable audit trail with its full context. Export the whole trail as a SOC 2 evidence pack in one click.</div></details>
+    </div>
+  </div>
+</section>
+
+<div class="seam seam-up"><div class="seam-fill"></div><div class="seam-dots"></div></div>
+
+<!-- FINAL -->
+<section class="final dark-zone">
+  <div class="grain"></div>
+  <div class="final-grid"></div>
+  <div class="final-glow"></div>
+  <div class="container final-inner reveal">
+    <h2>Start governing every agent action.</h2>
+    <p class="lede">Aegis is the missing layer between your AI agents and the systems they are allowed to touch.</p>
+    <div class="final-ctas"><a href="https://app.runaegis.co/" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><span class="dotm-mini"><i style="--o:0"></i><i style="--o:1"></i><i style="--o:2"></i><i style="--o:7"></i><i style="--o:8"></i><i style="--o:3"></i><i style="--o:6"></i><i style="--o:5"></i><i style="--o:4"></i></span> Get started for free <span class="arrow">&rarr;</span></a><a href="https://cal.com/runaegis/30min" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Book a demo <span class="arrow">&rarr;</span></a></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="xmark" style="left:var(--rail-x); top:auto; bottom:150px; transform:translate(-50%,50%);"></span>
+  <span class="xmark" style="right:var(--rail-x); left:auto; top:auto; bottom:150px; transform:translate(50%,50%);"></span>
+  <div class="container">
+    <div class="foot-top">
+      <div class="foot-brand"><a href="#nav" class="logo" aria-label="Aegis"><svg class="logo-mark" viewBox="0 0 509 150"><use href="#aegis-logo"/></svg></a><p>The control plane for AI agents in production.</p></div>
+      <div class="foot-cols">
+        <div class="foot-col"><h4>Product</h4><a href="https://app.runaegis.co/" target="_blank" rel="noopener noreferrer">Dashboard</a><a href="https://app.runaegis.co/" target="_blank" rel="noopener noreferrer">Shadow Mode</a><a href="#">Roadmap</a></div>
+        <div class="foot-col"><h4>Connectors</h4><a href="#connectors">GitHub</a><a href="#connectors">Slack</a><a href="#connectors">Terraform</a><a href="#connectors">Postgres</a></div>
+        <div class="foot-col"><h4>Resources</h4><a href="#">Docs</a><a href="#">Changelog</a><a href="#">System status</a><a href="#">Security</a></div>
+        <div class="foot-col"><h4>Company</h4><a href="#">About</a><a href="#">Careers</a><a href="mailto:hello@runaegis.co">Contact</a><a href="mailto:hello@runaegis.co">hello@runaegis.co</a></div>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>&copy; 2026 Aegis Labs · Made for AI agents that ship to production</span><div class="foot-social"><a href="#">X</a><a href="#">GitHub</a><a href="#">LinkedIn</a></div></div>
+  </div>
+  <div class="foot-wordmark"><svg viewBox="0 0 509 150" preserveAspectRatio="xMidYMin meet"><use href="#aegis-logo"/></svg></div>
+</footer>
+
+<script>
+  const nav=document.getElementById('nav'), hero=document.querySelector('.hero');
+  function onScroll(){ nav.classList.toggle('scrolled', window.scrollY > (hero.offsetHeight - 72)); }
+  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  const io=new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:0.08, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal, .stagger').forEach(el=>io.observe(el));
+  document.querySelectorAll('.brand img').forEach(img=>{ img.addEventListener('error',()=>{ const f=img.nextElementSibling; if(f){ f.style.display='inline'; } img.style.display='none'; }); });
+</script>
+
+</body>
+</html>
