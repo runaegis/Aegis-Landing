@@ -117,10 +117,12 @@
   /* brand logo rows */
   .brandrow { display:flex; align-items:center; gap:30px; flex-wrap:wrap; }
   .brand { display:inline-flex; align-items:center; gap:9px; }
-  .brand img { height:18px; width:auto; display:block; opacity:0.78; transition:opacity .18s ease; }
+  .brand img { height:18px; width:18px; display:block; object-fit:contain; flex-shrink:0; opacity:0.78; transition:opacity .18s ease; }
   .brand:hover img { opacity:1; }
+  .brand-logo-wide { height:20px !important; width:auto !important; object-fit:contain; }
+  .brand-wordmark { font-family:var(--mono); font-size:13px; color:var(--text-faint); white-space:nowrap; }
   .brand .mono-fallback { display:none; font-size:14px; font-weight:500; color:var(--text-faint); }
-  .brand .label { font-size:13.5px; color:var(--text-faint); }
+  .brand .label { font-size:13.5px; color:var(--text-faint); white-space:nowrap; }
 
   /* hero */
   .hero { padding:106px 0 96px; overflow:hidden; background:var(--canvas); }
@@ -274,9 +276,11 @@
 
   /* ARCHITECTURE — diagram */
   .arch { max-width:780px; margin:0 auto; }
-  .arch-cap { display:flex; align-items:center; justify-content:center; gap:18px; padding:16px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border-subtle); }
+  .arch-cap { display:flex; align-items:center; justify-content:center; gap:18px; padding:16px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border-subtle); flex-wrap:wrap; }
   .arch-cap .acl { font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-faint); }
-  .arch-cap img { height:18px; width:auto; opacity:0.8; }
+  .arch-cap img { height:18px; width:18px; object-fit:contain; flex-shrink:0; opacity:0.8; }
+  .arch-logo-wide { height:18px !important; width:auto !important; object-fit:contain; }
+  .arch-wordmark { font-family:var(--mono); font-size:11px; letter-spacing:0.04em; color:var(--text); white-space:nowrap; }
   .arch-conn { width:2px; height:38px; margin:0 auto; background:linear-gradient(var(--rail2), var(--text-faint)); position:relative; opacity:0.6; }
   .arch-conn::after { content:''; position:absolute; left:50%; bottom:-1px; transform:translate(-50%,0); border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid var(--text-faint); }
   .layer { position:relative; display:flex; gap:22px; padding:28px 30px; align-items:flex-start; border-radius:14px; background:var(--surface-2); border:1px solid var(--border-subtle); }
@@ -327,7 +331,7 @@
   .mcp-tile:hover { transform:translateY(-3px); }
   .mcp-tile .mt-top { display:flex; align-items:center; justify-content:space-between; }
   .mcp-tile .mt-top::after { content:''; width:22px; height:22px; color:var(--text-faint); opacity:0.32; background-image:radial-gradient(circle at center, currentColor 1px, transparent 1.4px); background-size:4.4px 4.4px; }
-  .mcp-tile .mt-logo { height:26px; width:auto; display:block; }
+  .mcp-tile .mt-logo { height:26px; width:26px; display:block; object-fit:contain; flex-shrink:0; }
   .mcp-tile .mt-name { font-size:15px; font-weight:500; color:var(--text); }
   .mcp-tile .mt-sub { font-family:var(--mono); font-size:11.5px; color:var(--text-faint); }
   .mcp-rows { border-radius:14px; background:var(--surface-2); border:1px solid var(--border-subtle); overflow:hidden; }
@@ -507,12 +511,12 @@
     <div class="agents reveal">
       <span class="agents-label">Works with</span>
       <div class="brandrow">
-        <span class="brand"><img src="https://cdn.simpleicons.org/anthropic/b4b4b4" alt="Claude Code"><span class="mono-fallback">Claude Code</span></span>
-        <span class="brand"><img src="https://cdn.simpleicons.org/openai/b4b4b4" alt="Codex"><span class="mono-fallback">Codex</span></span>
-        <span class="brand"><img src="https://cdn.simpleicons.org/github/b4b4b4" alt="Copilot"><span class="mono-fallback">Copilot</span></span>
-        <span class="brand"><span class="label">Cursor</span></span>
-        <span class="brand"><span class="label">Devin</span></span>
-        <span class="brand"><span class="label">Windsurf</span></span>
+        <span class="brand"><img src="https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/claudecode-color.svg" alt="Claude Code"><span class="label">Claude Code</span></span>
+        <span class="brand"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/openai-light.svg" alt="Codex"><span class="label">Codex</span></span>
+        <span class="brand"><img src="https://cdn.simpleicons.org/githubcopilot/b4b4b4" alt="GitHub Copilot"><span class="label">GitHub Copilot</span><span class="mono-fallback">GitHub Copilot</span></span>
+        <span class="brand"><img src="https://cdn.simpleicons.org/cursor/b4b4b4" alt="Cursor"><span class="label">Cursor</span></span>
+        <span class="brand"><img src="https://devin.ai/favicon.ico" alt="Devin"><span class="label">Devin</span></span>
+        <span class="brand"><img src="https://cdn.simpleicons.org/windsurf/b4b4b4" alt="Windsurf"><span class="label">Windsurf</span></span>
         <span class="brand"><span class="label" style="color:var(--text-faint)">+ any MCP agent</span></span>
       </div>
     </div>
@@ -642,7 +646,7 @@
   <div class="container">
     <div class="section-head center reveal"><p class="eyebrow" style="justify-content:center"><span class="enum">04</span> Architecture</p><h2 class="section-title">How every action gets a decision.</h2><p class="lede">No model guessing in the decision path. Same input, same answer, every time.</p></div>
     <div class="arch reveal">
-      <div class="arch-cap"><span class="acl">Agent</span><img src="https://cdn.simpleicons.org/anthropic/86888f" alt="Claude"><img src="https://cdn.simpleicons.org/openai/86888f" alt="Codex"><img src="https://cdn.simpleicons.org/github/86888f" alt="Copilot"></div>
+      <div class="arch-cap"><span class="acl">Agent</span><img class="arch-logo-wide" src="https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons/claudecode-color.svg" alt="Claude Code"><img src="https://cdn.simpleicons.org/cursor/86888f" alt="Cursor"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/openai.svg"><img src="https://cdn.simpleicons.org/githubcopilot/86888f" alt="GitHub Copilot"><img src="https://devin.ai/favicon.ico" alt="Devin"><img src="https://cdn.simpleicons.org/windsurf/86888f" alt="Windsurf"></div>
       <div class="arch-conn"></div>
       <div class="layer"><div class="lnum">L1</div><div class="layer-body"><h3>Interception &amp; Normalization</h3><p>Every tool call is normalized to a canonical action model: <code>push_commit</code>, <code>terraform_apply</code>, <code>execute_migration</code>. Policies become portable across every agent and tool.</p></div></div>
       <div class="arch-conn"></div>
@@ -650,7 +654,7 @@
       <div class="arch-conn"></div>
       <div class="layer"><div class="lnum">L3</div><div class="layer-body"><h3>Governance &amp; Execution Runtime</h3><p>Retries, idempotency, dead-letter queue, replay. Every step written to an immutable audit trail.</p><div class="dec-chips"><span class="chip allow"><span class="cd"></span>ALLOW</span><span class="chip deny"><span class="cd"></span>DENY</span><span class="chip rewrite"><span class="cd"></span>REWRITE</span><span class="chip approval"><span class="cd"></span>REQUIRE_APPROVAL</span></div></div></div>
       <div class="arch-conn"></div>
-      <div class="arch-cap"><span class="acl">Downstream MCP</span><img src="https://cdn.simpleicons.org/github/86888f" alt="GitHub"><img src="https://cdn.simpleicons.org/slack/86888f" alt="Slack"><img src="https://cdn.simpleicons.org/terraform/86888f" alt="Terraform"><img src="https://cdn.simpleicons.org/postgresql/86888f" alt="Postgres"></div>
+      <div class="arch-cap"><span class="acl">Downstream MCP</span><img src="https://cdn.simpleicons.org/github/86888f" alt="GitHub"><img src="https://slack.com/favicon.ico" alt="Slack"><img src="https://cdn.simpleicons.org/terraform/86888f" alt="Terraform"><img src="https://cdn.simpleicons.org/postgresql/86888f" alt="Postgres"></div>
     </div>
   </div>
 </section>
@@ -734,7 +738,7 @@
     <div class="section-head reveal"><p class="eyebrow"><span class="enum">06</span> Multi-MCP</p><h2 class="section-title">One control plane. Every tool your agents touch.</h2><p class="lede">The canonical action model makes every policy portable. Add a connector, inherit every rule on day one.</p></div>
     <div class="mcp-grid stagger reveal">
       <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/github" alt="GitHub"></div><div><div class="mt-name">GitHub</div><div class="mt-sub">live · rewrite</div></div></div>
-      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/slack" alt="Slack"></div><div><div class="mt-name">Slack</div><div class="mt-sub">1 week · approval</div></div></div>
+      <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://slack.com/favicon.ico" alt="Slack"></div><div><div class="mt-name">Slack</div><div class="mt-sub">1 week · approval</div></div></div>
       <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/linear" alt="Linear"></div><div><div class="mt-name">Linear</div><div class="mt-sub">read</div></div></div>
       <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/terraform" alt="Terraform"></div><div><div class="mt-name">Terraform</div><div class="mt-sub">deny</div></div></div>
       <div class="mcp-tile"><div class="mt-top"><img class="mt-logo" src="https://cdn.simpleicons.org/githubactions" alt="GitHub Actions"></div><div><div class="mt-name">GitHub Actions</div><div class="mt-sub">approval</div></div></div>
@@ -831,7 +835,7 @@
   window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
   const io=new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:0.08, rootMargin:'0px 0px -40px 0px'});
   document.querySelectorAll('.reveal, .stagger').forEach(el=>io.observe(el));
-  document.querySelectorAll('.brand img').forEach(img=>{ img.addEventListener('error',()=>{ const f=img.nextElementSibling; if(f){ f.style.display='inline'; } img.style.display='none'; }); });
+  document.querySelectorAll('.brand img, .arch-cap img, .mt-logo').forEach(img=>{ img.addEventListener('error',()=>{ const f=img.nextElementSibling; if(f){ f.style.display='inline'; } img.style.display='none'; }); });
 </script>
 
 </body>
